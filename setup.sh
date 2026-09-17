@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# setup.sh - Builder de ISO EndeavourOS enfocada en benchmarking (tiling WM i3)
+# setup.sh - Builder de ISO EndeavourOS enfocada en benchmarking (KDE Plasma)
 #
 # Uso:
 #   ./setup.sh              # Clona, parchea, compila AUR y buildea la ISO
@@ -79,7 +79,7 @@ clone_and_patch() {
     sed -i 's|pacman -U --noconfirm --needed -- "/root/packages/|pacman -Udd --noconfirm --needed -- "/root/packages/|' run_before_squashfs.sh
     grep -q 'pacman -Udd' run_before_squashfs.sh || warn "  [!] No se pudo parchear pacman -Udd, revisá run_before_squashfs.sh"
 
-    # Hook específico del perfil (ej: quitar KDE e instalar i3 para benchmark)
+    # Hook específico del perfil (ej: ajustes propios del benchmark)
     configure_profile
 
     log "Repo parcheado correctamente."
@@ -181,7 +181,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --aur-only        Solo compila los paquetes AUR del perfil"
             echo "  --iso-only        Solo buildea la ISO (AUR ya compilados)"
             echo "  --clean           Borra repo y cache (¡cuidado!)"
-            echo "  --profile NOMBRE  Perfil disponible: benchmark (i3)"
+            echo "  --profile NOMBRE  Perfil disponible: benchmark (KDE)"
             echo ""
             echo "Perfiles disponibles: $(ls "$BASE_DIR"/profiles/*.conf 2>/dev/null | xargs -n1 basename 2>/dev/null | sed 's/\.conf//' 2>/dev/null | tr '\n' ' ')"
             exit 0
