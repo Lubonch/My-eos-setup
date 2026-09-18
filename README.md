@@ -1,114 +1,95 @@
-# EndeavourOS Post-Install Setup
+# My-eos-setup
 
-Script de automatización para reinstalar EndeavourOS con las mismas configuraciones y apps.
+Automatización para **EndeavourOS**: script maestro con **3 modos** para (1) post-install del sistema, (2) build de una **ISO "Daily EndeavourOS"** y (3) build de una **ISO "Benchmark EndeavourOS"** — todo fusionado en un único repo/branch `unified`.
 
-## Uso rápido
+> Repo: https://github.com/Lubonch/My-eos-setup · Branch: `unified` (merge de `main` + `eos-setup-iso` + `benchmark-iso`)
 
-```bash
-# Clonar el repo
-git clone https://github.com/Lubonch/eos-setup.git
-cd eos-setup
+## Script maestro: `setup.sh`
 
-# Instalar todo
-./install.sh
-
-# O seleccionar categorías
-./install.sh --only gaming,dev,comms
-
-# Ver categorías disponibles
-./install.sh --list
-```
-
-## Categorías
-
-| Categoría | Contenido |
-|-----------|-----------|
-| `system` | Kernel, filesystem tools, utilidades base |
-| `gaming` | Steam, Proton GE, protontricks |
-| `gamedev` | Godot Mono, Blender |
-| `dev` | Docker, .NET SDK, Python, VS Code, DBeaver, Google Cloud CLI |
-| `browsers` | Edge Stable + Beta |
-| `comms` | Vesktop, Teams, Telegram, Thunderbird, ZapZap |
-| `vpn` | Mullvad VPN, ZeroTier, Rclone |
-| `media` | OBS, Handbrake, GIMP, Inkscape, MKVToolNix, Olive, Hakuneko |
-| `util` | fastfetch, htop, GParted, qBittorrent, FileZilla, Timeshift, KeePassXC |
-| `desktop` | Drivers AMD, Vulkan, Omnissa Horizon, Parsec, OpenCode |
-| `anime` | Trackma, ani-cli |
-| `fonts` | fuentes, gtk2-compat, herramientas varias |
-
-## Estructura
-
-```
-eos-setup/
-├── install.sh           # Script principal
-├── config.conf          # Configuración (categorías por defecto)
-├── packages/            # Listas de paquetes por categoría
-│   ├── system.txt
-│   ├── gaming.txt
-│   ├── gamedev.txt
-│   ├── development.txt
-│   ├── browsers.txt
-│   ├── communication.txt
-│   ├── vpn-network.txt
-│   ├── multimedia.txt
-│   ├── utilities.txt
-│   ├── desktop-hardware.txt
-│   ├── desktop-kde.txt
-│   ├── anime.txt
-│   └── fonts-other.txt
-└── dotfiles/            # Archivos de configuración
-    ├── bashrc
-    ├── gitconfig
-    └── gtkrc-2.0
-```
-
-## Agregar/quitar paquetes
-
-Editá los archivos en `packages/`. Cada archivo tiene dos secciones separadas:
-
-```
-# Nombre de la categoría
-# --- Pacman (oficiales) ---
-firefox
-steam
-
-# --- AUR ---
-proton-ge-custom-bin
-vesktop
-```
-
-**Importante**: los paquetes AUR van **después** de `# --- AUR ---`. El script usa `yay` para instalarlos (resuelve dependencias automáticamente). Los que están antes se instalan con `sudo pacman -S`.
-
-### Ejemplo: agregar un paquete pacman
-
-1. Abrí el archivo correspondiente (ej: `packages/utilities.txt`)
-2. Agregalo bajo `# --- Pacman (oficiales) ---`
-3. Ejecutá `git pull` en la instalación fresh
-
-### Ejemplo: agregar un paquete AUR
-
-1. Abrí el archivo (ej: `packages/gaming.txt`)
-2. Agregalo bajo `# --- AUR ---`
-3. `git pull` en la instalación
-
-### Agregar una categoría nueva
-
-1. Creá el archivo `packages/mi-categoria.txt` con la sección pacman y AUR
-2. Agregá la entrada en `CATEGORIES` en `install.sh`:
-   ```bash
-   [mi-categoria]="mi-categoria|Descripción breve"
-   ```
-
-### Logs
-
-Cada ejecución genera un log en `/tmp/eos-setup-YYYYMMDD-HHMMSS.log` con todo el output de instalación. Si algo falla, revisá el log:
+Un solo script, tres modos. El dispatch es automático por primer argumento:
 
 ```bash
-# Ver el último log
-ls -t /tmp/eos-setup-*.log | head -1
-
-# Ver errores
-grep -i error /tmp/eos-setup-*.log
+./setup.sh                  # POST-INSTALL EndeavourOS (modo por defecto)
+./setup.sh --daily          # Buildea ISO "Daily EndeavourOS <fecha>.iso"
+./setup.sh --benchmark      # Buildea ISO "Benchmark EndeavourOS <fecha>.iso"
 ```
 
-Si un paquete falla, el script se detiene en ese punto (por `set -euo pipefail`). Corregilo y volvé a ejecutar — los paquetes ya instalados se saltan automáticamente.
+`install.sh` se conserva como **shim → setup.sh** para no romper workflows previos que usaban `./install.sh`.
+
+### Modo 1 — POST-INSTALL (por defecto)
+
+Detecta el escritorio, instala `yay`, opencode (CLI + desktop), y por cada categoría instala los paquetes **pacman** y **AUR** que no estén ya instalados. Log en `/tmp/eos-postinstall-*.log`.
+
+```bash
+./setup.sh --list             # Muestra categorías disponibles
+./setup.sh --only dev,gaming  # Instala solo esas categorías
+./setup.sh --dry-run          # Simula sin instalar nada
+./setup.sh --no-dotfiles      # No copia los dotfiles
+```
+
+Las categorías abajo usan archivos en `packages/*.txt` — lista pacman + sección `# --- AUR ---`:
+
+| Categoría | Archivo | Contenido |
+|---|---|---|
+| `system` | `system.txt` | Base del sistema |
+| `gaming` | `gaming.txt` | Steam, Proton, protontricks |
+| `gamedev` | `gamedev.txt` | Godot Mono, Blender |
+| `dev` | `development.txt` | Docker, .NET, Python, VS Code, DBeaver |
+| `browsers` | `browsers.txt` | Edge Stable + Beta |
+| `comms` | `communication.txt` | Vesktop, Teams, Telegram, Thunderbird |
+| `vpn` | `vpn-network.txt` | Mullvad, ZeroTier, Rclone |
+| `media` | `multimedia.txt` | OBS, Handbrake, GIMP, Inkscape, MKVToolNix, Olive |
+| `util` | `utilities.txt` | fastfetch, htop, GParted, qBittorrent, FileZilla, Timeshift, KeePassXC |
+| `desktop` | `desktop-hardware.txt` | AMD, Vulkan, Omnissa, Parsec, **opencode-desktop-bin** |
+| `fonts` | `fonts-other.txt` | ttf-vista-fonts, gtk2-compat, varias |
+
+> **opencode**: el post-install instala el **CLI** (`~/.opencode/bin`, vía instalador oficial) si falta, y `desktop-hardware.txt` ya trae `opencode-desktop-bin` (AUR desktop). El PATH `~/.opencode/bin` ya está en `dotfiles/bashrc`.
+
+### Modo 2 y 3 — Builder ISO (EndeavourOS-ISO + archiso)
+
+```bash
+./setup.sh --daily            # ISO "Daily EndeavourOS <fecha>.iso"
+./setup.sh --benchmark        # ISO "Benchmark EndeavourOS <fecha>.iso"
+
+# Flags auxiliares del builder (conservados)
+./setup.sh --daily --aur-only   # Solo compila los paquetes AUR del perfil
+./setup.sh --daily --iso-only   # Solo buildea la ISO (AUR ya listos)
+./setup.sh --benchmark --clean  # Borra repo ISO + cache y empieza de cero
+./setup.sh --benchmark --profile benchmark   # Perfil explícito (benchmark/daily)
+```
+
+El builder: clona `EndeavourOS-ISO`, corre `prepare.sh`, agrega los paquetes del perfil (`profiles/*.conf` → `[packages]`/`[aur_packages]`), coloca los dotfiles en `airootfs/etc/skel` (con el punto de dotfile) y `user_commands.bash` en `airootfs/root/`, compila los AUR del perfil (`makepkg`) y buildea con `mkarchiso`. Salida en `out/` y copiada a `Daily/Benchmark EndeavourOS <fecha>.iso`.
+
+| Perfil | Archivo | Uso |
+|---|---|---|
+| `daily` | `profiles/daily.conf` | Daily driver KDE Plasma |
+| `benchmark` | `profiles/benchmark.conf` | Benchmarking KDE Plasma (ignora i3, usa KDE) |
+
+## Estructura del repo
+
+```
+My-eos-setup/
+├── setup.sh                  # Script maestro: 3 modos (post-install + ISO daily/benchmark)
+├── install.sh                # Shim → setup.sh (retrocompat)
+├── config.conf               # Categorías → archivos en packages/
+├── profiles/
+│   ├── daily.conf            # Perfil ISO daily (KDE)
+│   └── benchmark.conf        # Perfil ISO benchmark (KDE)
+├── packages/*.txt            # Categorías post-install (pacman + sección AUR)
+├── dotfiles/
+│   ├── bashrc                # Sin punto en repo (post-install → ~/.bashrc)
+│   ├── gitconfig             # → ~/.gitconfig
+│   └── gtkrc-2.0             # → ~/.gtkrc-2.0
+├── user_commands.bash        # Comandos post-arme del builder ISO
+└── README.md
+```
+
+## Requisitos
+
+- **Post-install**: EndeavourOS ya instalado, cuenta con sudo, `pacman`. `yay` se instala automáticamente.
+- **Builder ISO**: `archiso` (`pacman -S --needed archiso git squashfs-tools yay`), conexión para `git clone`, y `mkarchiso` vía sudo (15–45 min).
+
+## Seguridad
+
+- Muestra cada comando con sudo/yay y pide confirmación.
+- El log de la instalación queda en `/tmp/eos-postinstall-*.log`.
