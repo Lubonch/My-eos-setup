@@ -9,3 +9,4 @@ s-nail
 # --- AUR ---
 evsieve
 ttf-vista-fonts
+python2-bin

@@ -36,18 +36,18 @@ info() { echo -e "${BLUE}[i]${NC} $*"; }
 
 # Categorías (archivos en packages/). Índice → "archivo|descripción"
 declare -A CATEGORIES=(
-    [system]="system|Paquetes base del sistema (kernel, filesystem, etc)"
-    [gaming]="gaming|Steam, Proton, protontricks"
-    [gamedev]="gamedev|Godot Mono, Blender"
-    [dev]="development|Docker, .NET, Python, VS Code, DBeaver"
-    [browsers]="browsers|Edge Stable + Beta"
-    [comms]="communication|Vesktop, Teams, Telegram, Thunderbird, ZapZap"
-    [vpn]="vpn-network|Mullvad VPN, ZeroTier, Rclone"
-    [media]="multimedia|OBS, Handbrake, GIMP, Inkscape, MKVToolNix, Olive"
-    [util]="utilities|fastfetch, htop, GParted, qBittorrent, FileZilla, Timeshift, KeePassXC"
-    [desktop]="desktop-hardware|Drivers AMD, Vulkan, Omnissa, Parsec, opencode-desktop"
+    [system]="system|Paquetes base del sistema (kernel, filesystem, ISO, etc)"
+    [gaming]="gaming|Steam, Proton, protontricks, Lutris, lanzadores"
+    [gamedev]="gamedev|Godot, GameMaker"
+    [dev]="development|Docker, .NET, Python, VS Code, DBeaver, agentes IA"
+    [browsers]="browsers|Firefox, Edge Stable/Beta/Canary, Chrome"
+    [comms]="communication|Vesktop, Teams, Telegram, Thunderbird, ZapZap, Discord"
+    [vpn]="vpn-network|Mullvad, Proton VPN, AnyConnect, ZeroTier, Rclone"
+    [media]="multimedia|OBS, Handbrake, GIMP, Kodi, MKVToolNix, Olive"
+    [util]="utilities|fastfetch, htop, GParted, qBittorrent, FileZilla, Ventoy, VirtualBox"
+    [desktop]="desktop-hardware|Drivers AMD, Vulkan, Omnissa, Parsec, Remmina, opencode-desktop"
     [kde]="desktop-kde|KDE Plasma: sddm-kcm, kwalletmanager (solo si KDE)"
-    [anime]="anime|Trackma, ani-cli"
+    [anime]="anime|Trackma"
     [fonts]="fonts-other|ttf-vista-fonts, gtk2-compat, herramientas varias"
 )
 
@@ -354,13 +354,17 @@ iso_clone_and_patch() {
     log "Ejecutando prepare.sh..."
     ./prepare.sh
 
-    log "Agregando paquetes del perfil a packages.x86_64..."
     local profile_file
     profile_file=$(iso_profile_file)
-    if [[ -f "$profile_file" ]]; then
-        # Sección [package_list] separada por líneas
-        sed -n '/^\[package_list\]/,/^\[/p' "$profile_file" | grep -v '^\[' | grep -v '^$' >> packages.x86_64
+    if [[ ! -f "$profile_file" ]]; then
+        err "Perfil no encontrado: $profile_file"
+        exit 1
     fi
+    source "$profile_file"
+    log "Perfil cargado: ${PROFILE_NAME:-$ISO_PROFILE}"
+
+    log "Agregando paquetes del perfil a packages.x86_64..."
+    echo "$PACKMAN_EXTRAS" >> packages.x86_64
 
     log "Agregando dotfiles a airootfs/etc/skel/..."
     mkdir -p airootfs/etc/skel
@@ -371,7 +375,17 @@ iso_clone_and_patch() {
     log "Agregando user_commands.bash..."
     cp "$ISO_BASE_DIR/user_commands.bash" airootfs/root/
 
-    warn "run_before_squashfs.sh: revisá el parche de skel si falla el build"
+    log "Parcheando run_before_squashfs.sh (conflicto skel con dotfiles)..."
+    sed -i 's|"/etc/skel/\.bashrc"|"/etc/skel/.bashrc","/etc/skel/.gtkrc-2.0","/etc/skel/.gitconfig"|' run_before_squashfs.sh
+    grep -q '.gtkrc-2.0' run_before_squashfs.sh || warn "  [!] No se pudo verificar el parche de skel, revisá run_before_squashfs.sh"
+
+    log "Parcheando pacman -U local packages (skip deps, resueltas en el batch)..."
+    sed -i 's|pacman -U --noconfirm --needed -- "/root/packages/|pacman -Udd --noconfirm --needed -- "/root/packages/|' run_before_squashfs.sh
+    grep -q 'pacman -Udd' run_before_squashfs.sh || warn "  [!] No se pudo parchear pacman -Udd, revisá run_before_squashfs.sh"
+
+    configure_profile
+
+    log "Repo parcheado correctamente."
 }
 
 iso_build_aur_packages() {
@@ -384,14 +398,12 @@ iso_build_aur_packages() {
     local profile_file
     profile_file=$(iso_profile_file)
     local aur_list=()
-    if [[ -f "$profile_file" ]]; then
-        sed -n '/^\[aur_packages\]/,/^\[/p' "$profile_file" | grep -v '^\[' | grep -v '^$' >> /dev/null || true
-        # AUR list at the END del profile (después de [default_pacman] etc)
-        sed -n '/^# --- AUR ---/,$p' "$profile_file" 2>/dev/null | grep -v '^#' | grep -v '^---$' | grep -v '^$' > /dev/null
+    if [[ ! -f "$profile_file" ]]; then
+        err "Perfil no encontrado: $profile_file"
+        exit 1
     fi
-
-    # Los paquetes AUR vienen como líneas del bloque [aur_packages]
-    mapfile -t aur_list < <(sed -n '/^\[aur_packages\]/,/^\[/p' "$profile_file" 2>/dev/null | grep -v '^\[' | grep -v '^$' || true)
+    source "$profile_file"
+    aur_list=("${AUR_PACKAGES[@]}")
 
     if [[ ${#aur_list[@]} -eq 0 ]]; then
         log "Sin paquetes AUR definidos en el perfil $ISO_PROFILE"
@@ -533,24 +545,6 @@ usage() {
 }
 
 main() {
-    case "${1:-}" in
-        --daily|--benchmark|--aur-only|--iso-only|--clean|--profile)
-            # Modo ISO builder; lo que sigue va directo a iso_run
-            if [[ "${1:-}" == "--profile" ]]; then
-                ISO_PROFILE="${2:-benchmark}"
-                shift 2
-            else
-                ISO_PROFILE="daily"
-                # Preserva --daily/--benchmark como perfil si es el primer arg
-            fi
-            ;;
-        *)
-            if [[ "$#" -eq 0 || "${1:-}" == --* ]]; then
-                :
-            fi
-            ;;
-    esac
-
     # == ISO BUILDER ==
     case "${1:-}" in
         --daily|--benchmark)
@@ -559,13 +553,21 @@ main() {
             iso_run "$@"
             exit 0
             ;;
-        --aur-only|--iso-only|--clean)
-            iso_run "$@"
-            exit 0
-            ;;
         --profile)
+            if [[ -z "${2:-}" ]]; then
+                err "Falta el nombre del perfil (daily | benchmark)"
+                exit 1
+            fi
             ISO_PROFILE="$2"
             shift 2
+            local rest=("$@")
+            if [[ "${rest[0]:-}" == --daily || "${rest[0]:-}" == --benchmark ]]; then
+                rest=("${rest[@]:1}")
+            fi
+            iso_run "${rest[@]}"
+            exit 0
+            ;;
+        --aur-only|--iso-only|--clean)
             iso_run "$@"
             exit 0
             ;;

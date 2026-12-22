@@ -6,5 +6,24 @@ gparted
 gnome-disk-utility
 qbittorrent
 filezilla
-timeshift
-keepassxc
+clonezilla
+glances
+inxi
+hwinfo
+duf
+downgrade
+sshpass
+rsync
+xterm
+xdotool
+wl-clipboard
+waydroid
+
+# --- AUR ---
+jdownloader2
+ventoy-bin
+etcher-bin
+woeusb-ng
+virtualbox-bin
+waydroid-script-git
+filezilla-server-bin

@@ -31,17 +31,18 @@ Las categorías abajo usan archivos en `packages/*.txt` — lista pacman + secci
 
 | Categoría | Archivo | Contenido |
 |---|---|---|
-| `system` | `system.txt` | Base del sistema |
-| `gaming` | `gaming.txt` | Steam, Proton, protontricks |
-| `gamedev` | `gamedev.txt` | Godot Mono, Blender |
-| `dev` | `development.txt` | Docker, .NET, Python, VS Code, DBeaver |
-| `browsers` | `browsers.txt` | Edge Stable + Beta |
-| `comms` | `communication.txt` | Vesktop, Teams, Telegram, Thunderbird |
-| `vpn` | `vpn-network.txt` | Mullvad, ZeroTier, Rclone |
-| `media` | `multimedia.txt` | OBS, Handbrake, GIMP, Inkscape, MKVToolNix, Olive |
-| `util` | `utilities.txt` | fastfetch, htop, GParted, qBittorrent, FileZilla, Timeshift, KeePassXC |
-| `desktop` | `desktop-hardware.txt` | AMD, Vulkan, Omnissa, Parsec, **opencode-desktop-bin** |
-| `fonts` | `fonts-other.txt` | ttf-vista-fonts, gtk2-compat, varias |
+| `system` | `system.txt` | Base del sistema, flatpak, firewalld, archiso, yay |
+| `gaming` | `gaming.txt` | Steam, Proton, protontricks, Lutris, lanzadores (Heroic, Epic, Nexus, Minecraft) |
+| `gamedev` | `gamedev.txt` | Godot, Godot Mono, GameMaker |
+| `dev` | `development.txt` | Docker, .NET, Python, VS Code, DBeaver, Git, GitHub CLI, Ollama, agentes IA |
+| `browsers` | `browsers.txt` | Firefox, Edge Stable/Beta/Canary, Chrome |
+| `comms` | `communication.txt` | Vesktop, Teams, Telegram, Thunderbird, ZapZap, Discord |
+| `vpn` | `vpn-network.txt` | Mullvad, Proton VPN, AnyConnect, ZeroTier, Rclone |
+| `media` | `multimedia.txt` | OBS, Handbrake, GIMP, Kodi, MKVToolNix, Olive, yt-dlp |
+| `util` | `utilities.txt` | fastfetch, htop, GParted, qBittorrent, FileZilla, Ventoy, VirtualBox, Waydroid |
+| `desktop` | `desktop-hardware.txt` | AMD, Vulkan, Omnissa, Parsec, Remmina, **opencode-desktop-bin**, Antigravity |
+| `anime` | `anime.txt` | Trackma (`trackma-git`) |
+| `fonts` | `fonts-other.txt` | ttf-vista-fonts, gtk2-compat, python2-bin, varias |
 
 > **opencode**: el post-install instala el **CLI** (`~/.opencode/bin`, vía instalador oficial) si falta, y `desktop-hardware.txt` ya trae `opencode-desktop-bin` (AUR desktop). El PATH `~/.opencode/bin` ya está en `dotfiles/bashrc`.
 
@@ -58,7 +59,7 @@ Las categorías abajo usan archivos en `packages/*.txt` — lista pacman + secci
 ./setup.sh --benchmark --profile benchmark   # Perfil explícito (benchmark/daily)
 ```
 
-El builder: clona `EndeavourOS-ISO`, corre `prepare.sh`, agrega los paquetes del perfil (`profiles/*.conf` → `[packages]`/`[aur_packages]`), coloca los dotfiles en `airootfs/etc/skel` (con el punto de dotfile) y `user_commands.bash` en `airootfs/root/`, compila los AUR del perfil (`makepkg`) y buildea con `mkarchiso`. Salida en `out/` y copiada a `Daily/Benchmark EndeavourOS <fecha>.iso`.
+El builder: clona `EndeavourOS-ISO`, corre `prepare.sh`, carga `profiles/*.conf` (bash: `AUR_PACKAGES` y `PACKMAN_EXTRAS`), agrega los paquetes del perfil a `packages.x86_64`, coloca los dotfiles en `airootfs/etc/skel` y `user_commands.bash` en `airootfs/root/`, aplica los parches de `run_before_squashfs.sh`, compila los AUR del perfil (`makepkg`) y buildea con `mkarchiso`. Salida en `out/` y copiada a `Daily/Benchmark EndeavourOS <fecha>.iso`.
 
 | Perfil | Archivo | Uso |
 |---|---|---|

@@ -1,9 +1,10 @@
 # Comunicación
 # --- Pacman (oficiales) ---
 thunderbird
+discord
 
 # --- AUR ---
-vesktop
-teams-for-linux
+vesktop-bin
+teams-for-linux-bin
 telegram-desktop-bin
-zapzap
+zapzap-bin

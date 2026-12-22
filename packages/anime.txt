@@ -1,4 +1,3 @@
 # Anime / Media tracking
 # --- AUR ---
-trackma
-ani-cli
+trackma-git

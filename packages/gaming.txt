@@ -2,6 +2,16 @@
 # --- Pacman (oficiales) ---
 steam
 protontricks
+lutris
+mame-tools
 
 # --- AUR ---
 proton-ge-custom-bin
+protonplus
+protonup-qt
+heroic-games-launcher-bin
+epic-games-launcher-bin
+nexus-launcher-bin
+minecraft-launcher
+azaharplus-appimage
+popstation

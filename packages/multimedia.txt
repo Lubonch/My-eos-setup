@@ -3,11 +3,18 @@
 obs-studio
 gimp
 mkvtoolnix-cli
-inkscape
+handbrake
+aegisub
+guvcview
+haruna
+kodi
+mtpaint
+pinta
+yt-dlp
 
 # --- AUR ---
-handbrake-full
 hakuneko-desktop-bin
 kcc
 kindlegen
 olive
+python-mozjpeg-lossless-optimization

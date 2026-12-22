@@ -2,6 +2,14 @@
 # --- Pacman (oficiales) ---
 rclone
 zerotier-one
+proton-vpn-gtk-app
+bind
+dnsmasq
+networkmanager-openconnect
+networkmanager-openvpn
+xl2tpd
 
 # --- AUR ---
 mullvad-vpn-bin
+cisco-anyconnect
+rclone-browser

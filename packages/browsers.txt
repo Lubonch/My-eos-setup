@@ -1,4 +1,9 @@
 # Navegadores
+# --- Pacman (oficiales) ---
+firefox
+
 # --- AUR ---
 microsoft-edge-stable-bin
 microsoft-edge-beta-bin
+microsoft-edge-canary-bin
+google-chrome

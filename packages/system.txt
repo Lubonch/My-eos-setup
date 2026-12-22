@@ -41,3 +41,9 @@ nano
 less
 which
 sudo
+flatpak
+firewalld
+firewall-applet
+archiso
+squashfs-tools
+yay

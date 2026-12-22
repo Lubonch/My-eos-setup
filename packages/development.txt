@@ -8,7 +8,16 @@ aspnet-runtime
 python
 python-pillow
 dbeaver
+git
+github-cli
+meld
+ollama
+google-cloud-cli
 
 # --- AUR ---
 visual-studio-code-bin
-google-cloud-cli
+ancleto-code-bin
+ancleto-code-cli-bin
+command-code
+onorca-bin
+electron37-bin
